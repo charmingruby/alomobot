@@ -16,6 +16,15 @@ func Commands(app *app.App) []api.Command {
 
 	return []api.Command{
 		{
+			Name:        "prize",
+			Description: "Free, stateless tournament reward draws and catalogs",
+			Subcommands: []api.Command{
+				c.prizeCatalog(),
+				c.podiumPrize(),
+				c.rollPrize(),
+			},
+		},
+		{
 			Name:        "pool",
 			Description: "Pokémon pool commands",
 			Subcommands: []api.Command{
