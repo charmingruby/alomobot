@@ -19,10 +19,9 @@ func (c *cmd) flipPokemon() api.Command {
 			}
 
 			return api.Response{
-				Content: template.Flip("Pokémon", poke.Render()),
-				ImageURLs: []string{
-					poke.SpriteURL,
-				}}, nil
+				Content:   template.Flip("Pokémon", poke.Render()),
+				ImageURLs: []string{poke.SpriteURL},
+			}, nil
 		},
 	}
 }

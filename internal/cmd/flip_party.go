@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/charmingruby/erebor/discord/api"
@@ -30,6 +31,8 @@ func (c *cmd) flipParty() api.Command {
 				Type:        api.ParameterInteger,
 				Name:        benchParam,
 				Description: "Number of reserve Pokémon to include",
+				MinValue:    new(0.0),
+				MaxValue:    float64(app.MaxBenchSize),
 			},
 		},
 		Handler: func(ctx context.Context, i api.Interaction) (api.Response, error) {
@@ -38,38 +41,29 @@ func (c *cmd) flipParty() api.Command {
 			}
 
 			party, bench, err := c.app.FlipParty(ctx, filter)
+			if errors.Is(err, app.ErrInvalidBenchSize) {
+				return api.Response{Content: err.Error()}, nil
+			}
+
 			if err != nil {
 				return api.Response{}, err
 			}
 
-			partyDs := format.List(party)
-			content := fmt.Sprintf(
-				partyPattern,
-				partyDs,
-			)
+			content := fmt.Sprintf(partyPattern, format.List(party))
 
-			partyPokesURL := make([]string, 0, 6)
+			sprites := make([]string, 0, len(party))
+
 			for _, p := range party {
-				partyPokesURL = append(partyPokesURL, p.SpriteURL)
+				sprites = append(sprites, p.SpriteURL)
 			}
 
-			if len(bench) == 0 {
-				return api.Response{
-					Content:   template.Flip("party", content),
-					ImageURLs: partyPokesURL,
-				}, nil
+			if len(bench) > 0 {
+				content += fmt.Sprintf(benchPattern, len(bench), format.List(bench))
 			}
-
-			benchDs := format.List(bench)
-			content += fmt.Sprintf(
-				benchPattern,
-				len(bench),
-				benchDs,
-			)
 
 			return api.Response{
 				Content:   template.Flip("party", content),
-				ImageURLs: partyPokesURL,
+				ImageURLs: sprites,
 			}, nil
 		},
 	}

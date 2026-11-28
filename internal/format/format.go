@@ -26,6 +26,7 @@ func Number(n int) string {
 	digits := [...]string{"0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"}
 
 	var result strings.Builder
+
 	for _, char := range strconv.Itoa(n) {
 		if char == '-' {
 			result.WriteRune(char)
@@ -40,6 +41,7 @@ func Number(n int) string {
 
 func List[T Renderable](l []T) string {
 	var message strings.Builder
+
 	for idx, i := range l {
 		if idx > 0 {
 			message.WriteString("\n")

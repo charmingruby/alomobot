@@ -21,6 +21,7 @@ var Pools = []Pool{
 
 func (p Pool) Entries() []pkmn.Pokemon {
 	var entries []pkmn.Pokemon
+
 	for _, key := range slices.Sorted(maps.Keys(p.Subpools)) {
 		entries = append(entries, p.Subpools[key]...)
 	}

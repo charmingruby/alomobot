@@ -15,6 +15,7 @@ func (c *cmd) rulesCup() api.Command {
 	const nameParam = "name"
 
 	choices := make([]api.Choice, 0, len(cup.Cups))
+
 	for name := range cup.Cups {
 		choices = append(choices, api.Choice{
 			Name:  string(name),

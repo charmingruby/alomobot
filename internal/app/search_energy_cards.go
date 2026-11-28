@@ -44,6 +44,7 @@ func (a *App) SearchEnergyCards(ctx context.Context, filter SearchEnergyCardsFil
 	}
 
 	filter.Name = strings.TrimSpace(filter.Name)
+
 	cards := slices.DeleteFunc(slices.Clone(selected.EnergyCards), func(card booster.Card) bool {
 		return (filter.Rarity != "" && card.Rarity != filter.Rarity) ||
 			(filter.Name != "" && !strings.EqualFold(card.Name, filter.Name))
@@ -54,20 +55,27 @@ func (a *App) SearchEnergyCards(ctx context.Context, filter SearchEnergyCardsFil
 		if len(cards) == 0 {
 			return SearchEnergyCardsResult{}, ErrEnergyCardNotFound
 		}
+
 		cards = cards[:1]
 		filter.Page = 1
 	}
 
 	page := max(1, filter.Page)
 	pages := max(1, (len(cards)+pageSize-1)/pageSize)
+
 	if page > pages {
 		return SearchEnergyCardsResult{}, ErrEnergyCardPageNotFound
 	}
+
 	start := (page - 1) * pageSize
 	end := min(start+pageSize, len(cards))
 
 	return SearchEnergyCardsResult{
-		Set: selected, Cards: cards[start:end],
-		Page: page, Pages: pages, Total: len(cards), Detailed: detailed,
+		Set:      selected,
+		Cards:    cards[start:end],
+		Page:     page,
+		Pages:    pages,
+		Total:    len(cards),
+		Detailed: detailed,
 	}, nil
 }

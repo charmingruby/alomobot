@@ -20,6 +20,7 @@ func (c *cmd) openBooster() api.Command {
 	)
 
 	choices := make([]api.Choice, 0, len(set.Sets))
+
 	for name := range set.Sets {
 		choices = append(choices, api.Choice{
 			Name:  string(name),
@@ -46,12 +47,14 @@ func (c *cmd) openBooster() api.Command {
 					Content: "Set not found. Select one of the available sets in `/booster open`.",
 				}, nil
 			}
+
 			if err != nil {
 				return api.Response{}, err
 			}
 
 			sprites := make([]string, 0, len(result.Cards))
 			var pokemonCards, supportCards, energyCards []booster.Card
+
 			for _, card := range result.Cards {
 				switch card.Type {
 				case booster.PokemonCardType:

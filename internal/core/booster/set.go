@@ -50,7 +50,12 @@ func (f DrawFilter) Normalize() DrawFilter {
 }
 
 func (f DrawFilter) Validate() error {
-	if f.Quantity < 1 {
+	if f.Quantity < 1 || f.Quantity > MaxDrawQuantity {
+		return ErrInvalidDrawFilter
+	}
+
+	if (f.MinRarity != "" && !slices.Contains(Rarities, f.MinRarity)) ||
+		(f.MaxRarity != "" && !slices.Contains(Rarities, f.MaxRarity)) {
 		return ErrInvalidDrawFilter
 	}
 
@@ -112,6 +117,7 @@ func (s *Set) Open(ctx context.Context) ([]Card, error) {
 		if err != nil {
 			return nil, fmt.Errorf("slot %d: %w", i+1, err)
 		}
+
 		cards = append(cards, card)
 	}
 
@@ -130,6 +136,7 @@ func (s Set) Draw(ctx context.Context, filter DrawFilter) ([]Card, error) {
 	}
 
 	filter = filter.Normalize()
+
 	if err := filter.Validate(); err != nil {
 		return nil, err
 	}
@@ -146,13 +153,13 @@ func (s Set) Draw(ctx context.Context, filter DrawFilter) ([]Card, error) {
 	for _, card := range s.PokemonCards {
 		rank := slices.Index(Rarities, card.Rarity)
 
-		if card.Type != PokemonCardType || card.PokemonAttr == nil ||
-			rank < minRarity || rank > maxRarity || s.RarityWeights[card.Rarity] <= 0 ||
+		if rank < minRarity || rank > maxRarity || s.RarityWeights[card.Rarity] <= 0 ||
 			seen[card.Name] {
 			continue
 		}
 
 		attr := card.PokemonAttr
+
 		if len(filter.Types) > 0 && !slices.Contains(filter.Types, attr.PrimaryType) &&
 			(attr.SecondaryType == nil || !slices.Contains(filter.Types, *attr.SecondaryType)) {
 			continue
@@ -172,6 +179,7 @@ func (s Set) Draw(ctx context.Context, filter DrawFilter) ([]Card, error) {
 	}
 
 	cards := make([]Card, 0, filter.Quantity)
+
 	for range filter.Quantity {
 		if err := ctx.Err(); err != nil {
 			return nil, err

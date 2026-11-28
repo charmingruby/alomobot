@@ -28,14 +28,16 @@ func (a *App) OpenBooster(ctx context.Context, name string) (OpenBoosterResult, 
 	}
 
 	for _, card := range cards {
-		if card.Type == booster.PokemonCardType {
-			pokemon, err := a.api.GetPokemon(ctx, strconv.Itoa(card.PokemonAttr.ID))
-			if err != nil {
-				return OpenBoosterResult{}, err
-			}
-
-			card.PokemonAttr.Pokemon = pokemon
+		if card.Type != booster.PokemonCardType {
+			continue
 		}
+
+		pokemon, err := a.api.GetPokemon(ctx, strconv.Itoa(card.PokemonAttr.ID))
+		if err != nil {
+			return OpenBoosterResult{}, err
+		}
+
+		card.PokemonAttr.Pokemon = pokemon
 	}
 
 	return OpenBoosterResult{

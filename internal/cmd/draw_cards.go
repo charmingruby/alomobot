@@ -26,6 +26,7 @@ func (c *cmd) drawCards() api.Command {
 	)
 
 	setChoices := make([]api.Choice, 0, len(set.Sets))
+
 	for name := range set.Sets {
 		setChoices = append(setChoices, api.Choice{
 			Name:  string(name),
@@ -34,6 +35,7 @@ func (c *cmd) drawCards() api.Command {
 	}
 
 	rarityChoices := make([]api.Choice, 0, len(booster.Rarities))
+
 	for _, rarity := range booster.Rarities {
 		rarityChoices = append(rarityChoices, api.Choice{
 			Name:  string(rarity),
@@ -87,7 +89,8 @@ func (c *cmd) drawCards() api.Command {
 				},
 			}
 
-			types := make([]string, 0)
+			var types []string
+
 			if raw := i.String(typesParam); raw != "" {
 				for kind := range strings.SplitSeq(raw, ",") {
 					kind = format.Capitalize(strings.ToLower(strings.TrimSpace(kind)))
@@ -97,7 +100,6 @@ func (c *cmd) drawCards() api.Command {
 			}
 
 			result, err := c.app.DrawCards(ctx, filter)
-
 			switch {
 			case errors.Is(err, app.ErrSetNotFound):
 				return api.Response{Content: "Set not found. Select one of the available sets."}, nil
@@ -124,6 +126,7 @@ func (c *cmd) drawCards() api.Command {
 			}
 
 			sprites := make([]string, 0, len(result.Cards))
+
 			for _, card := range result.Cards {
 				sprites = append(sprites, card.PokemonAttr.SpriteURL)
 			}

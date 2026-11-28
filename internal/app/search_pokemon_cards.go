@@ -47,15 +47,18 @@ func (a *App) SearchPokemonCards(ctx context.Context, filter SearchPokemonCardsF
 	}
 
 	filter.Name = strings.TrimSpace(filter.Name)
+
 	cards := slices.DeleteFunc(slices.Clone(selected.PokemonCards), func(card booster.Card) bool {
 		if (filter.Rarity != "" && card.Rarity != filter.Rarity) ||
 			(filter.Name != "" && !strings.EqualFold(card.Name, filter.Name)) {
 			return true
 		}
+
 		if filter.Type != "" {
 			attr := card.PokemonAttr
 			return attr.PrimaryType != filter.Type && (attr.SecondaryType == nil || *attr.SecondaryType != filter.Type)
 		}
+
 		return false
 	})
 
@@ -64,6 +67,7 @@ func (a *App) SearchPokemonCards(ctx context.Context, filter SearchPokemonCardsF
 		if len(cards) == 0 {
 			return SearchPokemonCardsResult{}, ErrPokemonCardNotFound
 		}
+
 		cards = cards[:1]
 		filter.Page = 1
 
@@ -71,19 +75,26 @@ func (a *App) SearchPokemonCards(ctx context.Context, filter SearchPokemonCardsF
 		if err != nil {
 			return SearchPokemonCardsResult{}, err
 		}
+
 		cards[0].PokemonAttr = &booster.PokemonAttr{Pokemon: pokemon}
 	}
 
 	page := max(1, filter.Page)
 	pages := max(1, (len(cards)+pageSize-1)/pageSize)
+
 	if page > pages {
 		return SearchPokemonCardsResult{}, ErrPokemonCardPageNotFound
 	}
+
 	start := (page - 1) * pageSize
 	end := min(start+pageSize, len(cards))
 
 	return SearchPokemonCardsResult{
-		Set: selected, Cards: cards[start:end],
-		Page: page, Pages: pages, Total: len(cards), Detailed: detailed,
+		Set:      selected,
+		Cards:    cards[start:end],
+		Page:     page,
+		Pages:    pages,
+		Total:    len(cards),
+		Detailed: detailed,
 	}, nil
 }
