@@ -2,8 +2,6 @@ package catalog
 
 import "github.com/charmingruby/alomobot/internal/core/prize"
 
-const DefaultCatalog = StarterPrize
-
 var Catalogs = map[prize.CatalogID]prize.Catalog{
 	StarterPrize: starterPrize,
 }

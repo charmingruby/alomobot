@@ -24,10 +24,6 @@ func (a *App) RollPrize(ctx context.Context, filter RollPrizeFilter) (RollPrizeR
 		return RollPrizeResult{}, err
 	}
 
-	if filter.Catalog == "" {
-		filter.Catalog = string(catalog.DefaultCatalog)
-	}
-
 	selected, ok := catalog.FindCatalog(filter.Catalog)
 	if !ok {
 		return RollPrizeResult{}, ErrPrizeCatalogNotFound

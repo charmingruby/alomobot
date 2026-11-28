@@ -1,24 +1,15 @@
 package prize
 
-type Placement int
+type Placement string
 
 const (
-	FirstPlace Placement = iota + 1
-	SecondPlace
-	ThirdPlace
+	FirstPlace  Placement = "1st"
+	SecondPlace Placement = "2nd"
+	ThirdPlace  Placement = "3rd"
 )
 
 func (p Placement) String() string {
-	switch p {
-	case FirstPlace:
-		return "first"
-	case SecondPlace:
-		return "second"
-	case ThirdPlace:
-		return "third"
-	default:
-		return ""
-	}
+	return string(p)
 }
 
 type ChoiceOptions struct {

@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/charmingruby/erebor/discord/api"
 
@@ -31,7 +30,8 @@ func (c *cmd) prizeCatalog() api.Command {
 			{
 				Type:        api.ParameterString,
 				Name:        catalogParam,
-				Description: fmt.Sprintf("Registered prize catalog (default: %s)", catalog.DefaultCatalog),
+				Required:    true,
+				Description: "Registered prize catalog",
 				MaxLength:   80,
 				Choices:     choices,
 			},

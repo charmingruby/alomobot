@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/charmingruby/erebor/discord/api"
 
@@ -35,22 +34,30 @@ func (c *cmd) rollPrize() api.Command {
 		Description: "Draws one podium placement's complete free prize allocation; no state is saved",
 		Parameters: []api.Parameter{
 			{
-				Type:        api.ParameterInteger,
+				Type:        api.ParameterString,
+				Name:        catalogParam,
+				Required:    true,
+				Description: "Registered prize catalog",
+				MaxLength:   80,
+				Choices:     choices,
+			},
+			{
+				Type:        api.ParameterString,
 				Name:        placementParam,
 				Required:    true,
 				Description: "Podium placement (controls eligibility and number of draws)",
 				Choices: []api.Choice{
 					{
-						Name:  "Champion",
-						Value: int(prize.FirstPlace),
+						Name:  prize.FirstPlace.String(),
+						Value: prize.FirstPlace.String(),
 					},
 					{
-						Name:  "Runner-up",
-						Value: int(prize.SecondPlace),
+						Name:  prize.SecondPlace.String(),
+						Value: prize.SecondPlace.String(),
 					},
 					{
-						Name:  "Third",
-						Value: int(prize.ThirdPlace),
+						Name:  prize.ThirdPlace.String(),
+						Value: prize.ThirdPlace.String(),
 					},
 				},
 			},
@@ -66,19 +73,12 @@ func (c *cmd) rollPrize() api.Command {
 				Description: "Champion's guaranteed Pokémon name, e.g. Scizor; omit to list options",
 				MaxLength:   80,
 			},
-			{
-				Type:        api.ParameterString,
-				Name:        catalogParam,
-				Description: fmt.Sprintf("Registered prize catalog (default: %s)", catalog.DefaultCatalog),
-				MaxLength:   80,
-				Choices:     choices,
-			},
 		},
 		Handler: func(ctx context.Context, i api.Interaction) (api.Response, error) {
 			result, err := c.app.RollPrize(ctx, app.RollPrizeFilter{
 				Catalog:   i.String(catalogParam),
 				Player:    i.String(playerParam),
-				Placement: prize.Placement(i.Integer(placementParam)),
+				Placement: prize.Placement(i.String(placementParam)),
 				Choice:    i.String(choiceParam),
 			})
 

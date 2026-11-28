@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/charmingruby/erebor/discord/api"
 
@@ -15,9 +14,9 @@ import (
 
 func (c *cmd) podiumPrize() api.Command {
 	const (
-		firstParam   = "first"
-		secondParam  = "second"
-		thirdParam   = "third"
+		firstParam   = "1st"
+		secondParam  = "2nd"
+		thirdParam   = "3rd"
 		catalogParam = "catalog"
 		choiceParam  = "choice"
 	)
@@ -37,23 +36,31 @@ func (c *cmd) podiumPrize() api.Command {
 		Parameters: []api.Parameter{
 			{
 				Type:        api.ParameterString,
+				Name:        catalogParam,
+				Required:    true,
+				Description: "Registered prize catalog",
+				MaxLength:   80,
+				Choices:     choices,
+			},
+			{
+				Type:        api.ParameterString,
 				Name:        firstParam,
 				Required:    true,
-				Description: "Champion's name",
+				Description: "1st-place player's name",
 				MaxLength:   64,
 			},
 			{
 				Type:        api.ParameterString,
 				Name:        secondParam,
 				Required:    true,
-				Description: "Runner-up's name",
+				Description: "2nd-place player's name",
 				MaxLength:   64,
 			},
 			{
 				Type:        api.ParameterString,
 				Name:        thirdParam,
 				Required:    true,
-				Description: "Third-place player's name",
+				Description: "3rd-place player's name",
 				MaxLength:   64,
 			},
 			{
@@ -61,13 +68,6 @@ func (c *cmd) podiumPrize() api.Command {
 				Name:        choiceParam,
 				Description: "Champion's guaranteed Pokémon name, e.g. Scizor; omit to list options",
 				MaxLength:   80,
-			},
-			{
-				Type:        api.ParameterString,
-				Name:        catalogParam,
-				Description: fmt.Sprintf("Registered prize catalog (default: %s)", catalog.DefaultCatalog),
-				MaxLength:   80,
-				Choices:     choices,
 			},
 		},
 		Handler: func(ctx context.Context, i api.Interaction) (api.Response, error) {

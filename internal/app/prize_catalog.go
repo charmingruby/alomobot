@@ -15,10 +15,6 @@ func (a *App) PrizeCatalog(ctx context.Context, id string) (prize.Catalog, error
 		return prize.Catalog{}, err
 	}
 
-	if id == "" {
-		id = string(catalog.DefaultCatalog)
-	}
-
 	selected, ok := catalog.FindCatalog(id)
 	if !ok {
 		return prize.Catalog{}, ErrPrizeCatalogNotFound

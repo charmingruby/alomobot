@@ -9,40 +9,65 @@ import (
 )
 
 func PrizeResults(c prize.Catalog, results ...prize.Result) string {
-	const headingPattern = "# Tournament prizes\nCatalog: `%s` · Version: `%s`\n" +
-		"Stateless draw: repeating this command generates new results. Delivery is manual.\n\n"
+	const (
+		headingPattern   = "🎁 Prizes from **%s**!\n\n"
+		placementPattern = "🎁 Prizes from **%s** for **%s**!\n\n"
+	)
 
 	var content strings.Builder
 
-	fmt.Fprintf(&content, headingPattern, c.ID, c.Version)
+	if len(results) != 1 {
+		fmt.Fprintf(&content, headingPattern, c.String())
+	}
 
 	for _, result := range results {
-		label := format.Capitalize(result.Placement.String())
+		label := result.Placement.String() + " place"
 		if result.Player != "" {
 			label += " — " + result.Player
 		}
 
-		fmt.Fprintf(&content, "## %s\n", label)
+		if len(results) == 1 {
+			fmt.Fprintf(&content, placementPattern, c.String(), label)
+		} else {
+			medal := map[prize.Placement]string{
+				prize.FirstPlace:  "🥇",
+				prize.SecondPlace: "🥈",
+				prize.ThirdPlace:  "🥉",
+			}[result.Placement]
 
+			if result.Player != "" {
+				fmt.Fprintf(&content, "%s **%s**\n", medal, result.Player)
+			} else {
+				fmt.Fprintf(&content, "%s\n", medal)
+			}
+		}
+
+		count := len(result.Guaranteed) + len(result.Choices) + len(result.Spins)
+		if count == 0 {
+			continue
+		}
+
+		fmt.Fprintf(&content, "**Draws** (%d)\n", count)
+
+		index := 1
 		for _, award := range result.Guaranteed {
-			fmt.Fprintf(&content, "**Guaranteed Choice/Reward**\n%s\n\n", award.Render())
+			fmt.Fprintf(&content, "%s %s • **Guaranteed**\n",
+				format.Number(index), award.Render())
+			index++
 		}
 
 		for _, choice := range result.Choices {
-			options := make([]string, 0, len(choice.Entries))
-
-			for _, entry := range choice.Entries {
-				options = append(options, fmt.Sprintf("`%s`", entry))
-			}
-
-			fmt.Fprintf(&content, "**Guaranteed: %s — not chosen**\nChoose one: %s.\n"+
-				"No choice has been saved. Supply `choice` when requesting the prize.\n\n",
-				choice.Name, strings.Join(options, ", "))
+			fmt.Fprintf(&content, "%s **%s** • **Guaranteed**\n\u2003\u00a0\u00a0\u00a0↳ Choose one: %s\n",
+				format.Number(index), choice.Name, strings.Join(choice.Entries, ", "))
+			index++
 		}
 
-		for i, award := range result.Spins {
-			fmt.Fprintf(&content, "**Draw %d**\n%s\n\n", i+1, award.Render())
+		for _, award := range result.Spins {
+			fmt.Fprintf(&content, "%s %s\n", format.Number(index), award.Render())
+			index++
 		}
+
+		content.WriteString("\n")
 	}
 
 	return content.String()

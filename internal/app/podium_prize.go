@@ -29,10 +29,6 @@ func (a *App) PodiumPrize(ctx context.Context, filter PodiumPrizeFilter) (Podium
 		return PodiumPrizeResult{}, err
 	}
 
-	if filter.Catalog == "" {
-		filter.Catalog = string(catalog.DefaultCatalog)
-	}
-
 	selected, ok := catalog.FindCatalog(filter.Catalog)
 	if !ok {
 		return PodiumPrizeResult{}, ErrPrizeCatalogNotFound
@@ -48,13 +44,13 @@ func (a *App) PodiumPrize(ctx context.Context, filter PodiumPrizeFilter) (Podium
 	players := []string{filter.First, filter.Second, filter.Third}
 	placements := make([]prize.Result, 0, len(players))
 
-	for i, player := range players {
+	for i, placement := range []prize.Placement{prize.FirstPlace, prize.SecondPlace, prize.ThirdPlace} {
 		choice := ""
-		if i == 0 {
+		if placement == prize.FirstPlace {
 			choice = filter.Choice
 		}
 
-		rewards, err := selected.Roll(ctx, player, prize.Placement(i+1), choice)
+		rewards, err := selected.Roll(ctx, players[i], placement, choice)
 		if err != nil {
 			return PodiumPrizeResult{}, err
 		}

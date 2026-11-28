@@ -2,7 +2,6 @@ package template
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -12,55 +11,63 @@ import (
 )
 
 func PrizeCatalog(c prize.Catalog) string {
-	const headingPattern = "# %s\nCatalog: `%s` · Version: `%s`\n" +
-		"All prizes and guaranteed choices are restricted to this catalog.\n" +
-		"Draws are free. No state is kept; repeating a command draws again.\n\n"
+	const headingPattern = "🎁 Prize catalog from **%s**!\n\n"
 
 	var content strings.Builder
 
-	fmt.Fprintf(&content, headingPattern, c.String(), c.ID, c.Version)
-	content.WriteString("## Podium\n")
+	fmt.Fprintf(&content, headingPattern, c.String())
+	content.WriteString("**Podium**\n")
 
 	for _, placement := range []prize.Placement{prize.FirstPlace, prize.SecondPlace, prize.ThirdPlace} {
 		rule := c.PodiumRules[placement]
-		fmt.Fprintf(&content, "**%s:** %d draws", format.Capitalize(placement.String()), rule.Spins)
+		fmt.Fprintf(&content, "**%s:** %d draws", placement.String(), rule.Spins)
 
 		for _, id := range rule.GuaranteedRewards {
-			fmt.Fprintf(&content, " + `%s`", id)
-		}
+			index := slices.IndexFunc(c.Rewards, func(reward prize.RewardDefinition) bool {
+				return reward.ID == id
+			})
 
-		content.WriteByte('\n')
-	}
+			reward := c.Rewards[index]
+			fmt.Fprintf(&content, " + %s", reward.Name)
 
-	content.WriteString("\n## Pools\nEqual chance per option within each pool.\n")
-
-	for _, id := range slices.Sorted(maps.Keys(c.Pools)) {
-		fmt.Fprintf(&content, "**%s**: %s\n",
-			format.Capitalize(string(id)), strings.Join(c.Pools[id], ", "))
-	}
-
-	content.WriteString("\n## Rewards and odds\nOdds are first / second / third; — means unavailable.\n")
-
-	for _, reward := range c.Rewards {
-		odds := make([]string, 3)
-
-		for i, placement := range []prize.Placement{prize.FirstPlace, prize.SecondPlace, prize.ThirdPlace} {
-			odds[i] = "—"
-			if chance, ok := reward.Chances[placement]; ok {
-				odds[i] = strconv.FormatFloat(chance, 'f', -1, 64) + "%"
+			if reward.Selection == prize.SelectionChoice {
+				content.WriteString(" (choice)")
 			}
 		}
 
-		fmt.Fprintf(&content, "**%s** (`%s`)\n%s · pool `%s` · eligible %v · %s\n",
-			reward.Name, reward.ID, reward.Selection, reward.Pool, reward.EligiblePlacements, strings.Join(odds, " / "))
+		content.WriteByte('\n')
+	}
 
-		if reward.Type == prize.TypeItem {
-			fmt.Fprintf(&content, "%d item, no bundle.\n", reward.Attributes.Quantity)
-		} else {
-			fmt.Fprintln(&content, reward.Attributes.Render())
+	fmt.Fprintf(&content, "\n**Prizes (%d)**\n", len(c.Rewards))
+
+	for i, reward := range c.Rewards {
+		odds := []string{"—", "—", "—"}
+
+		for j, placement := range []prize.Placement{prize.FirstPlace, prize.SecondPlace, prize.ThirdPlace} {
+			if chance, ok := reward.Chances[placement]; ok {
+				odds[j] = strconv.FormatFloat(chance, 'f', -1, 64) + "%"
+			}
 		}
 
-		content.WriteByte('\n')
+		details := fmt.Sprintf("`%s`", strings.Join(odds, " / "))
+
+		if reward.Selection == prize.SelectionChoice {
+			placements := make([]string, 0, len(reward.EligiblePlacements))
+
+			for _, placement := range reward.EligiblePlacements {
+				placements = append(placements, placement.String())
+			}
+
+			details = "Guaranteed choice for " + strings.Join(placements, " / ")
+		}
+
+		name := reward.Name
+		if reward.Type == prize.TypeItem && reward.Attributes.Quantity > 1 {
+			name = fmt.Sprintf("%dx %s", reward.Attributes.Quantity, name)
+		}
+
+		fmt.Fprintf(&content, "%s **%s** • %s\n\u2003\u00a0\u00a0\u00a0↳ %s\n",
+			format.Number(i+1), name, details, strings.Join(c.Pools[reward.Pool], ", "))
 	}
 
 	return content.String()

@@ -54,12 +54,15 @@ func (a Attributes) Render() string {
 	}
 
 	if a.BattleReady {
-		parts = append(parts, "Battle Ready")
+		parts = append(parts, "BR")
 
-		return strings.Join(parts, " · ")
+		return strings.Join(parts, " • ")
 	}
 
-	if a.PerfectIVs > 0 {
+	battlePerfect := a.PerfectIVs == 6 && a.CorrectAbility
+	if battlePerfect {
+		parts = append(parts, "BP")
+	} else if a.PerfectIVs > 0 {
 		parts = append(parts, fmt.Sprintf("%d Perfect IVs", a.PerfectIVs))
 	}
 
@@ -67,7 +70,7 @@ func (a Attributes) Render() string {
 		parts = append(parts, "Correct Nature")
 	}
 
-	if a.CorrectAbility {
+	if a.CorrectAbility && !battlePerfect {
 		parts = append(parts, "Correct Ability")
 	}
 
@@ -75,11 +78,7 @@ func (a Attributes) Render() string {
 		parts = append(parts, "Trained EVs")
 	}
 
-	if len(parts) == 0 {
-		return "No additional attributes guaranteed"
-	}
-
-	return strings.Join(parts, " · ")
+	return strings.Join(parts, " • ")
 }
 
 type RewardDefinition struct {
@@ -104,5 +103,10 @@ func (a Award) Render() string {
 		return fmt.Sprintf("**%dx %s**", a.Attributes.Quantity, a.Entry)
 	}
 
-	return fmt.Sprintf("**%s** — %s", a.Entry, a.Attributes.Render())
+	attributes := a.Attributes.Render()
+	if attributes == "" {
+		return fmt.Sprintf("**%s**", a.Entry)
+	}
+
+	return fmt.Sprintf("**%s** • %s", a.Entry, attributes)
 }

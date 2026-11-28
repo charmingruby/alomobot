@@ -29,7 +29,6 @@ type PodiumRule struct {
 
 type Catalog struct {
 	ID          CatalogID
-	Version     string
 	Name        string
 	Pools       map[PoolID][]string
 	Rewards     []RewardDefinition
@@ -49,7 +48,7 @@ func (c Catalog) Roll(ctx context.Context, player string, placement Placement, c
 
 	rule, ok := c.PodiumRules[placement]
 	if !ok {
-		return Result{}, fmt.Errorf("%w: placement must be 1, 2 or 3", ErrInvalidPrize)
+		return Result{}, fmt.Errorf("%w: placement must be 1st, 2nd or 3rd", ErrInvalidPrize)
 	}
 
 	result := Result{
