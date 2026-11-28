@@ -23,7 +23,7 @@ func PrizeCatalog(c prize.Catalog) string {
 		fmt.Fprintf(&content, "**%s:** %d draws", placement.String(), rule.Spins)
 
 		for _, id := range rule.GuaranteedRewards {
-			index := slices.IndexFunc(c.Rewards, func(reward prize.RewardDefinition) bool {
+			index := slices.IndexFunc(c.Rewards, func(reward prize.Reward) bool {
 				return reward.ID == id
 			})
 
@@ -68,8 +68,18 @@ func PrizeCatalog(c prize.Catalog) string {
 			name = fmt.Sprintf("%dx %s", reward.Attributes.Quantity, name)
 		}
 
+		entries := make([]string, 0, len(c.Pools[reward.Pool]))
+
+		for _, entry := range c.Pools[reward.Pool] {
+			if quantity := c.ItemQuantities[entry]; reward.Type == prize.TypeItem && quantity > 0 {
+				entry = fmt.Sprintf("%dx %s", quantity, entry)
+			}
+
+			entries = append(entries, entry)
+		}
+
 		fmt.Fprintf(&content, "%s **%s** • %s\n\u2003\u00a0\u00a0\u00a0↳ %s\n",
-			format.Number(i+1), name, details, strings.Join(c.Pools[reward.Pool], ", "))
+			format.Number(i+1), name, details, strings.Join(entries, ", "))
 	}
 
 	return content.String()

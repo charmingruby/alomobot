@@ -2,33 +2,58 @@ package catalog
 
 import "github.com/charmingruby/alomobot/internal/core/prize"
 
-const StarterPrize prize.CatalogID = "Starter"
+const DojoPrize prize.CatalogID = "Dojo"
 
-var starterPrize = prize.Catalog{
-	ID:   StarterPrize,
-	Name: "Starter",
+var dojoPrize = prize.Catalog{
+	ID:   DojoPrize,
+	Name: "Dojo",
 
 	Pools: map[prize.PoolID][]string{
 		prize.MainPool: {
-			"Garchomp",
-			"Tyranitar",
-			"Dragonite",
-			"Rotom-Wash",
-			"Scizor",
+			"Lucario",
+			"Hawlucha",
+			"Infernape",
+			"Kommo-o",
+			"Blaziken",
+		},
+		prize.BasePool: {
+			"Riolu",
+			"Hawlucha",
+			"Chimchar",
+			"Jangmo-o",
+			"Torchic",
+		},
+		prize.ShinyPool: {
+			"Buneary",
+			"Tyrogue",
+			"Poliwag",
+			"Croagunk",
 		},
 		prize.ItemsPool: {
-			"Ability Patch",
+			"Mega Stone of choice",
 			"Gold Bottle Cap",
-			"Master Ball",
+			"Silver Bottle Cap",
+			"Ability Patch",
+			"TMs of choice",
+			"Money Block Pack",
+			"Ability Capsule",
 		},
 		prize.LegendaryPool: {
-			"Zapdos",
-			"Suicune",
-			"Rayquaza",
+			"Marshadow",
 		},
 	},
 
-	Rewards: []prize.RewardDefinition{
+	ItemQuantities: map[string]int{
+		"Mega Stone of choice": 1,
+		"Gold Bottle Cap":      1,
+		"Silver Bottle Cap":    3,
+		"Ability Patch":        1,
+		"TMs of choice":        3,
+		"Money Block Pack":     2,
+		"Ability Capsule":      1,
+	},
+
+	Rewards: []prize.Reward{
 		{
 			ID:        prize.ShinyLegendaryReward,
 			Name:      "Shiny Legendary",
@@ -39,7 +64,7 @@ var starterPrize = prize.Catalog{
 				Shiny: true,
 			},
 			Chances: prize.Chances{
-				prize.FirstPlace: 0.2,
+				prize.FirstPlace: 0.3,
 			},
 		},
 		{
@@ -49,7 +74,7 @@ var starterPrize = prize.Catalog{
 			Selection: prize.SelectionRandom,
 			Pool:      prize.LegendaryPool,
 			Chances: prize.Chances{
-				prize.FirstPlace: 1.8,
+				prize.FirstPlace: 2.2,
 			},
 		},
 		{
@@ -63,7 +88,7 @@ var starterPrize = prize.Catalog{
 				BattleReady: true,
 			},
 			Chances: prize.Chances{
-				prize.FirstPlace:  6,
+				prize.FirstPlace:  7.5,
 				prize.SecondPlace: 3,
 			},
 		},
@@ -88,7 +113,7 @@ var starterPrize = prize.Catalog{
 				BattleReady: true,
 			},
 			Chances: prize.Chances{
-				prize.FirstPlace:  12,
+				prize.FirstPlace:  14,
 				prize.SecondPlace: 10,
 				prize.ThirdPlace:  5,
 			},
@@ -98,12 +123,12 @@ var starterPrize = prize.Catalog{
 			Name:      "Shiny",
 			Type:      prize.TypePokemon,
 			Selection: prize.SelectionRandom,
-			Pool:      prize.MainPool,
+			Pool:      prize.ShinyPool,
 			Attributes: prize.Attributes{
 				Shiny: true,
 			},
 			Chances: prize.Chances{
-				prize.FirstPlace:  15,
+				prize.FirstPlace:  16,
 				prize.SecondPlace: 12,
 				prize.ThirdPlace:  10,
 			},
@@ -113,7 +138,7 @@ var starterPrize = prize.Catalog{
 			Name:      "BP",
 			Type:      prize.TypePokemon,
 			Selection: prize.SelectionRandom,
-			Pool:      prize.MainPool,
+			Pool:      prize.BasePool,
 			Attributes: prize.Attributes{
 				PerfectIVs:     6,
 				CorrectAbility: true,
@@ -129,7 +154,7 @@ var starterPrize = prize.Catalog{
 			Name:      "4 Perfect IVs",
 			Type:      prize.TypePokemon,
 			Selection: prize.SelectionRandom,
-			Pool:      prize.MainPool,
+			Pool:      prize.BasePool,
 			Attributes: prize.Attributes{
 				PerfectIVs: 4,
 			},
@@ -149,7 +174,7 @@ var starterPrize = prize.Catalog{
 				Quantity: 1,
 			},
 			Chances: prize.Chances{
-				prize.FirstPlace:  30,
+				prize.FirstPlace:  25,
 				prize.SecondPlace: 30,
 				prize.ThirdPlace:  30,
 			},

@@ -3,7 +3,7 @@ package catalog
 import "github.com/charmingruby/alomobot/internal/core/prize"
 
 var Catalogs = map[prize.CatalogID]prize.Catalog{
-	StarterPrize: starterPrize,
+	DojoPrize: dojoPrize,
 }
 
 func FindCatalog(id string) (prize.Catalog, bool) {

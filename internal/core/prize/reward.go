@@ -35,7 +35,6 @@ const (
 
 type Chances map[Placement]float64
 
-// Attributes describes preparation guarantees, not a complete Pokémon build.
 type Attributes struct {
 	Shiny          bool
 	PerfectIVs     int
@@ -81,7 +80,7 @@ func (a Attributes) Render() string {
 	return strings.Join(parts, " • ")
 }
 
-type RewardDefinition struct {
+type Reward struct {
 	ID         RewardID
 	Name       string
 	Type       RewardType

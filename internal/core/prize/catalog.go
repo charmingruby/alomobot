@@ -1,4 +1,3 @@
-// Package prize implements stateless, catalog-driven tournament rewards.
 package prize
 
 import (
@@ -18,6 +17,8 @@ type PoolID string
 
 const (
 	MainPool      PoolID = "main"
+	BasePool      PoolID = "base"
+	ShinyPool     PoolID = "shinies"
 	ItemsPool     PoolID = "items"
 	LegendaryPool PoolID = "legendaries"
 )
@@ -28,11 +29,12 @@ type PodiumRule struct {
 }
 
 type Catalog struct {
-	ID          CatalogID
-	Name        string
-	Pools       map[PoolID][]string
-	Rewards     []RewardDefinition
-	PodiumRules map[Placement]PodiumRule
+	ID             CatalogID
+	Name           string
+	Pools          map[PoolID][]string
+	ItemQuantities map[string]int
+	Rewards        []Reward
+	PodiumRules    map[Placement]PodiumRule
 }
 
 func (c Catalog) String() string {
@@ -59,7 +61,7 @@ func (c Catalog) Roll(ctx context.Context, player string, placement Placement, c
 	choiceHandled := choice == ""
 
 	for _, id := range rule.GuaranteedRewards {
-		index := slices.IndexFunc(c.Rewards, func(reward RewardDefinition) bool {
+		index := slices.IndexFunc(c.Rewards, func(reward Reward) bool {
 			return reward.ID == id
 		})
 
@@ -97,7 +99,7 @@ func (c Catalog) Roll(ctx context.Context, player string, placement Placement, c
 
 		ticket := rand.Float64() * 100
 
-		var selected RewardDefinition
+		var selected Reward
 
 		for _, r := range c.Rewards {
 			if r.Selection != SelectionRandom || r.Chances[placement] <= 0 {
@@ -126,7 +128,7 @@ func (c Catalog) Roll(ctx context.Context, player string, placement Placement, c
 	return result, nil
 }
 
-func (c Catalog) resolve(r RewardDefinition, choice string) (Award, error) {
+func (c Catalog) resolve(r Reward, choice string) (Award, error) {
 	entries := c.Pools[r.Pool]
 
 	var entry string
@@ -146,9 +148,17 @@ func (c Catalog) resolve(r RewardDefinition, choice string) (Award, error) {
 		return Award{}, fmt.Errorf("%w: reward %q has no selectable entry for %q", ErrInvalidPrize, r.ID, choice)
 	}
 
+	attributes := r.Attributes
+
+	if r.Type == TypeItem {
+		if quantity := c.ItemQuantities[entry]; quantity > 0 {
+			attributes.Quantity = quantity
+		}
+	}
+
 	return Award{
 		Type:       r.Type,
 		Entry:      entry,
-		Attributes: r.Attributes,
+		Attributes: attributes,
 	}, nil
 }
