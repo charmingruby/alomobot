@@ -1,9 +1,9 @@
 package pkmn
 
-import "math/rand"
+import "math/rand/v2"
 
 const NationalDexCount = 1025
 
 func RandomNationalDexID() int {
-	return rand.Intn(NationalDexCount)
+	return rand.IntN(NationalDexCount) + 1
 }

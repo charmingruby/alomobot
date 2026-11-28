@@ -14,7 +14,15 @@ import (
 )
 
 func (c *cmd) flipPool() api.Command {
+	const (
+		groupsParam = "groups"
+		poolParam   = "pool"
+		customParam = "custom"
+		sizeParam   = "size"
+	)
+
 	choices := make([]api.Choice, 0, len(pool.Pools))
+
 	for _, p := range pool.Pools {
 		choices = append(choices, api.Choice{
 			Name:  string(p.Name),
@@ -28,37 +36,37 @@ func (c *cmd) flipPool() api.Command {
 		Parameters: []api.Parameter{
 			{
 				Type:        api.ParameterString,
-				Name:        "groups",
+				Name:        groupsParam,
 				Required:    true,
 				Description: "Comma-separated group identifiers, e.g. G,F",
 			},
 			{
 				Type:        api.ParameterString,
-				Name:        "pool",
+				Name:        poolParam,
 				Choices:     choices,
 				Description: "Registered pool to draw from; cannot be used with custom",
 			},
 			{
 				Type:        api.ParameterString,
-				Name:        "custom",
+				Name:        customParam,
 				Description: "Comma-separated PokéAPI names; cannot be used with pool",
 			},
 			{
 				Type:        api.ParameterInteger,
-				Name:        "size",
+				Name:        sizeParam,
 				Description: "Number of Pokémon per group (default: 6)",
 			},
 		},
 		Handler: func(ctx context.Context, i api.Interaction) (api.Response, error) {
 			size := 6
-			if i.GetOption("size") != nil {
-				size = int(i.Integer("size"))
+			if i.GetOption(sizeParam) != nil {
+				size = int(i.Integer(sizeParam))
 			}
 
 			draw, err := c.app.FlipPool(ctx, app.FlipPoolFilter{
-				Pool:   i.String("pool"),
-				Custom: i.String("custom"),
-				Groups: i.String("groups"),
+				Pool:   i.String(poolParam),
+				Custom: i.String(customParam),
+				Groups: i.String(groupsParam),
 				Size:   size,
 			})
 			if errors.Is(err, app.ErrInvalidPool) {

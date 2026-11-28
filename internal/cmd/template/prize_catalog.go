@@ -52,10 +52,12 @@ func PrizeCatalog(c prize.Catalog) string {
 		details := fmt.Sprintf("`%s`", strings.Join(odds, " / "))
 
 		if reward.Selection == prize.SelectionChoice {
-			placements := make([]string, 0, len(reward.EligiblePlacements))
+			var placements []string
 
-			for _, placement := range reward.EligiblePlacements {
-				placements = append(placements, placement.String())
+			for _, placement := range []prize.Placement{prize.FirstPlace, prize.SecondPlace, prize.ThirdPlace} {
+				if slices.Contains(c.PodiumRules[placement].GuaranteedRewards, reward.ID) {
+					placements = append(placements, placement.String())
+				}
 			}
 
 			details = "Guaranteed choice for " + strings.Join(placements, " / ")

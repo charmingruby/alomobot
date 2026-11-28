@@ -85,13 +85,7 @@ func (c *cmd) podiumPrize() api.Command {
 				}, nil
 			}
 
-			if errors.Is(err, app.ErrInvalidPrizePodium) {
-				return api.Response{
-					Content: err.Error(),
-				}, nil
-			}
-
-			if errors.Is(err, prize.ErrInvalidPrize) {
+			if errors.Is(err, app.ErrInvalidPrizePodium) || errors.Is(err, prize.ErrInvalidPrize) {
 				return api.Response{
 					Content: err.Error(),
 				}, nil

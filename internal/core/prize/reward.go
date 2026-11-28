@@ -82,14 +82,13 @@ func (a Attributes) Render() string {
 }
 
 type RewardDefinition struct {
-	ID                 RewardID
-	Name               string
-	Type               RewardType
-	Selection          SelectionMode
-	Pool               PoolID
-	EligiblePlacements []Placement
-	Attributes         Attributes
-	Chances            Chances
+	ID         RewardID
+	Name       string
+	Type       RewardType
+	Selection  SelectionMode
+	Pool       PoolID
+	Attributes Attributes
+	Chances    Chances
 }
 
 type Award struct {

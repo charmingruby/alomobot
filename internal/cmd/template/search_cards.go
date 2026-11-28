@@ -7,10 +7,9 @@ import (
 	"github.com/charmingruby/alomobot/internal/format"
 )
 
-func SearchCards(parameters string, cards []booster.Card, total, page, pages int) string {
-	const pageSize = 25
-	start := 0
-	end := 0
+func SearchCards(parameters string, cards []booster.Card, total, page, pages, pageSize int) string {
+	var start, end int
+
 	if len(cards) > 0 {
 		start = (page-1)*pageSize + 1
 		end = start + len(cards) - 1

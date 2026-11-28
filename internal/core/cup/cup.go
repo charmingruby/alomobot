@@ -37,11 +37,6 @@ func (c Cup) Render() string {
 	return c.String()
 }
 
-func (c Cup) Valid() bool {
-	_, ok := FindCup(c.String())
-	return ok
-}
-
 func FindCup(name string) (Cup, bool) {
 	selected, ok := Cups[CupName(name)]
 	return selected, ok

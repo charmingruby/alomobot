@@ -44,6 +44,7 @@ func (a *App) SearchSupportCards(ctx context.Context, filter SearchSupportCardsF
 	}
 
 	filter.Name = strings.TrimSpace(filter.Name)
+
 	cards := slices.DeleteFunc(slices.Clone(selected.SupportCards), func(card booster.Card) bool {
 		return (filter.Rarity != "" && card.Rarity != filter.Rarity) ||
 			(filter.Name != "" && !strings.EqualFold(card.Name, filter.Name))
@@ -54,20 +55,27 @@ func (a *App) SearchSupportCards(ctx context.Context, filter SearchSupportCardsF
 		if len(cards) == 0 {
 			return SearchSupportCardsResult{}, ErrSupportCardNotFound
 		}
+
 		cards = cards[:1]
 		filter.Page = 1
 	}
 
 	page := max(1, filter.Page)
 	pages := max(1, (len(cards)+pageSize-1)/pageSize)
+
 	if page > pages {
 		return SearchSupportCardsResult{}, ErrSupportCardPageNotFound
 	}
+
 	start := (page - 1) * pageSize
 	end := min(start+pageSize, len(cards))
 
 	return SearchSupportCardsResult{
-		Set: selected, Cards: cards[start:end],
-		Page: page, Pages: pages, Total: len(cards), Detailed: detailed,
+		Set:      selected,
+		Cards:    cards[start:end],
+		Page:     page,
+		Pages:    pages,
+		Total:    len(cards),
+		Detailed: detailed,
 	}, nil
 }

@@ -11,5 +11,6 @@ import (
 
 func (a *App) FlipCup(_ context.Context) cup.Cup {
 	cups := slices.Collect(maps.Values(cup.Cups))
+
 	return cups[rand.IntN(len(cups))]
 }

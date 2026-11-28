@@ -69,12 +69,14 @@ func (c Card) Render() string {
 		if c.SupportAttr.Condition != "" {
 			description = c.SupportAttr.Condition + " " + description
 		}
+
 		content += fmt.Sprintf(": _%s_", description)
 	case EnergyCardType:
 		description := c.EnergyAttr.Effect
 		if c.EnergyAttr.Condition != "" {
 			description = c.EnergyAttr.Condition + " " + description
 		}
+
 		content += fmt.Sprintf(": _%s_", description)
 	}
 
@@ -89,6 +91,7 @@ func NewPokemonCard(id int, name string, types ...pkmn.Type) Card {
 			PrimaryType: types[0],
 		},
 	}
+
 	if len(types) > 1 {
 		attr.SecondaryType = new(types[1])
 	}

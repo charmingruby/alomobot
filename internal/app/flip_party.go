@@ -2,30 +2,45 @@ package app
 
 import (
 	"context"
+	"errors"
 	"strconv"
 
 	"github.com/charmingruby/alomobot/internal/core/pkmn"
 )
 
-const partySize = 6
+const (
+	partySize    = 6
+	MaxBenchSize = 18
+)
+
+var ErrInvalidBenchSize = errors.New("bench size must be between 0 and 18")
 
 type FlipPartyFilter struct {
 	Bench int
 }
 
 func (a *App) FlipParty(ctx context.Context, filter FlipPartyFilter) ([]pkmn.Pokemon, []pkmn.Pokemon, error) {
+	if filter.Bench < 0 || filter.Bench > MaxBenchSize {
+		return nil, nil, ErrInvalidBenchSize
+	}
+
 	party := make([]pkmn.Pokemon, 0, partySize)
-	bench := make([]pkmn.Pokemon, 0, max(0, filter.Bench))
-	unique := make(map[int]struct{}, partySize)
+	bench := make([]pkmn.Pokemon, 0, filter.Bench)
+	unique := make(map[int]bool, partySize+filter.Bench)
 
 	for len(party) < partySize || len(bench) < filter.Bench {
-		p, err := a.api.GetPokemon(ctx, strconv.Itoa(pkmn.RandomNationalDexID()))
-		if err != nil {
+		if err := ctx.Err(); err != nil {
 			return nil, nil, err
 		}
 
-		if _, ok := unique[p.ID]; ok {
+		id := pkmn.RandomNationalDexID()
+		if unique[id] {
 			continue
+		}
+
+		p, err := a.api.GetPokemon(ctx, strconv.Itoa(id))
+		if err != nil {
+			return nil, nil, err
 		}
 
 		if len(party) < partySize {
@@ -34,7 +49,7 @@ func (a *App) FlipParty(ctx context.Context, filter FlipPartyFilter) ([]pkmn.Pok
 			bench = append(bench, p)
 		}
 
-		unique[p.ID] = struct{}{}
+		unique[id] = true
 	}
 
 	return party, bench, nil

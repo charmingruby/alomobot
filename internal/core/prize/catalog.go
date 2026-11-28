@@ -100,7 +100,7 @@ func (c Catalog) Roll(ctx context.Context, player string, placement Placement, c
 		var selected RewardDefinition
 
 		for _, r := range c.Rewards {
-			if r.Selection != SelectionRandom || !slices.Contains(r.EligiblePlacements, placement) {
+			if r.Selection != SelectionRandom || r.Chances[placement] <= 0 {
 				continue
 			}
 
